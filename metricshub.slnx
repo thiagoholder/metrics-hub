@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MetricsHub.Api/MetricsHub.Api.csproj" />
+    <Project Path="src/MetricsHub.Core/MetricsHub.Core.csproj" />
+    <Project Path="src/MetricsHub.Infrastructure/MetricsHub.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MetricsHub.Tests/MetricsHub.Tests.csproj" />
+  </Folder>
+</Solution>
