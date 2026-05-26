@@ -1,6 +1,6 @@
 # Task 01 — Scaffold
 
-Status: DONE — commit TBD
+Status: DONE — commit 550bc74
 
 ## Goal
 Create the solution structure: metricshub.sln, three projects
