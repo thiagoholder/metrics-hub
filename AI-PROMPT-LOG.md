@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## [2026-05-27 00:58] Implement Core domain — task-02
+
+**Prompt:** Follow EXPLORE and PLAN steps for task-02-core-domain.md, then proceed to implement on approval.
+**Files affected:** src/MetricsHub.Core/Models/Enums.cs, src/MetricsHub.Core/Models/NormalizedEvent.cs, src/MetricsHub.Core/Contracts/PulsePayload.cs, src/MetricsHub.Core/Contracts/SentryPayload.cs, src/MetricsHub.Core/Normalizers/INormalizer.cs, src/MetricsHub.Core/Normalizers/PulseNormalizer.cs, src/MetricsHub.Core/Normalizers/SentryNormalizer.cs, src/MetricsHub.Core/Normalizers/NormalizerFactory.cs, src/MetricsHub.Core/DTOs/NormalizedEventDto.cs, src/MetricsHub.Core/DTOs/EventQueryParams.cs, src/MetricsHub.Core/DTOs/PagedResult.cs, src/MetricsHub.Core/Interfaces/IEventRepository.cs, README.md, tasks/task-02-core-domain.md
+
 ## [2026-05-27 00:30] Scaffold solution structure (task-01)
 
 **Prompt:** Execute task-01-scaffold.md — create solution, four projects, project references, NuGet packages, .gitignore, README.

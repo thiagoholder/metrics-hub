@@ -1,6 +1,6 @@
 # Task 02 — Core Domain
 
-Status: DONE — commit pending
+Status: DONE — commit 6a23a4f
 
 ## Goal
 Implement all domain types in MetricsHub.Core:
