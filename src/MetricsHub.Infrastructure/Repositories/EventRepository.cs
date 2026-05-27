@@ -43,8 +43,9 @@ public class EventRepository(AppDbContext context) : IEventRepository
         if (queryParams.To.HasValue)
             query = query.Where(e => e.OccurredAt <= queryParams.To.Value);
 
-        if (queryParams.Source.HasValue)
-            query = query.Where(e => e.Source == queryParams.Source.Value);
+        if (!string.IsNullOrWhiteSpace(queryParams.Source) &&
+            Enum.TryParse<SourceSystem>(queryParams.Source, ignoreCase: true, out var sourceFilter))
+            query = query.Where(e => e.Source == sourceFilter);
 
         if (!string.IsNullOrEmpty(queryParams.Resource))
             query = query.Where(e => EF.Functions.ILike(e.ResourceName, $"%{queryParams.Resource}%"));
