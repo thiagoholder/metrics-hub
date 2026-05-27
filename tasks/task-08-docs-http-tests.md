@@ -1,6 +1,6 @@
 # Task 08 — Docs
 
-Status: DONE — commit TBD
+Status: DONE — commit 8a859fd
 
 ## Goal
 requests.http covering all SDD scenarios.

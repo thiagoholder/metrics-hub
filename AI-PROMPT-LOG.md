@@ -1,5 +1,9 @@
 # AI Prompt Log
 
+## [2026-05-27 02:32] Task 08 — requests.http and complete README
+**Prompt:** Explore and plan task-08 (requests.http + README gaps), then proceed with implementation.
+**Files affected:** requests.http, README.md, tasks/task-08-docs-http-tests.md
+
 ## [2026-05-27 02:02] Docker multi-stage build and compose setup — task-07
 
 **Prompt:** Explore and plan task-07-docker.md; implement Dockerfile, docker-compose.yml, .env.example, MigrateAsync on startup, and README Running the Application section.
