@@ -1,5 +1,9 @@
 # AI Prompt Log
 
+## [2026-05-27 02:32] Task 08 TEST phase — fix case-insensitive source filter + all HTTP scenarios verified
+**Prompt:** Execute TEST phase for task-08: run all requests.http scenarios against container, verify response codes match SDD edge cases table.
+**Files affected:** src/MetricsHub.Core/DTOs/EventQueryParams.cs, src/MetricsHub.Infrastructure/Repositories/EventRepository.cs
+
 ## [2026-05-27 02:32] Task 08 — requests.http and complete README
 **Prompt:** Explore and plan task-08 (requests.http + README gaps), then proceed with implementation.
 **Files affected:** requests.http, README.md, tasks/task-08-docs-http-tests.md
