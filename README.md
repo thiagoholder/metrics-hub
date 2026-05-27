@@ -91,6 +91,70 @@ curl -X POST http://localhost:5000/webhooks/events \
   }'
 ```
 
+### GET /api/events
+
+Queries normalized events with optional filters and pagination.
+
+**Query parameters:**
+
+| Parameter  | Type                 | Default | Description                                        |
+|------------|----------------------|---------|----------------------------------------------------|
+| `from`     | ISO 8601 datetime    | —       | Filter events where `OccurredAt >= from`           |
+| `to`       | ISO 8601 datetime    | —       | Filter events where `OccurredAt <= to`             |
+| `source`   | `pulse` or `sentry`  | —       | Exact match on source system                       |
+| `resource` | string               | —       | Case-insensitive substring match on `ResourceName` |
+| `page`     | int                  | 1       | Page number (1-based)                              |
+| `pageSize` | int                  | 50      | Items per page (max 100)                           |
+
+**Response 200:**
+
+```json
+{
+  "data": [ /* NormalizedEventDto[] */ ],
+  "total": 42,
+  "page": 1,
+  "pageSize": 50
+}
+```
+
+Each item in `data` is a `NormalizedEventDto`. Sentry events with a `correlationId` will have `correlatedEvent` populated inline if the linked Pulse event exists; otherwise `correlatedEvent` is `null`.
+
+**curl example:**
+
+```bash
+# all events
+curl http://localhost:5000/api/events
+
+# filtered by source
+curl "http://localhost:5000/api/events?source=pulse"
+
+# filtered by time range and resource
+curl "http://localhost:5000/api/events?from=2026-05-07T00:00:00Z&resource=worker-us-east-07"
+```
+
+---
+
+### GET /health
+
+Live health check — pings the database to confirm connectivity.
+
+**Response 200:**
+
+```json
+{
+  "status": "healthy",
+  "db": "ok"
+}
+```
+
+`db` is `"ok"` when the database is reachable, `"unavailable"` otherwise.
+
+**curl example:**
+
+```bash
+curl http://localhost:5000/health
+```
+
 ---
 
 ## Testing
