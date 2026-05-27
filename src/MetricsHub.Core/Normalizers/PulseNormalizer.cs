@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Text.Json;
 using MetricsHub.Core.Contracts;
@@ -13,13 +14,13 @@ public class PulseNormalizer : INormalizer
             ?? throw new JsonException("Pulse payload deserialized to null.");
 
         if (string.IsNullOrEmpty(payload.PulseId))
-            throw new InvalidOperationException("pulse_id is required.");
+            throw new ValidationException("pulse_id is required.");
         if (string.IsNullOrEmpty(payload.Ts))
-            throw new InvalidOperationException("ts is required.");
+            throw new ValidationException("ts is required.");
         if (string.IsNullOrEmpty(payload.Node))
-            throw new InvalidOperationException("node is required.");
+            throw new ValidationException("node is required.");
         if (payload.Metrics is null)
-            throw new InvalidOperationException("metrics is required.");
+            throw new ValidationException("metrics is required.");
 
         return new NormalizedEvent
         {

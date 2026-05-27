@@ -42,3 +42,12 @@ dotnet test
 
 # run the API (fill in later)
 ```
+
+---
+
+## Testing
+
+- **How to run:** `dotnet test`
+- **Coverage:** normalizer unit tests, all SDD edge cases #1–#26
+  - `PulseNormalizerTests` — rows #1, #2–#4, #5, #6, #16, #18–#21
+  - `SentryNormalizerTests` — rows #7, #8–#10, #11–#13, #14, #15, #17, #22–#26
