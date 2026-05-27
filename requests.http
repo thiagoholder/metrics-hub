@@ -1,0 +1,401 @@
+@baseUrl = http://localhost:8080
+
+# =============================================================================
+# MetricsHub — HTTP Test Scenarios
+# Covers: happy-path for all 3 endpoints + SDD Edge Cases #16–#29
+#
+# Edge cases #1–#15 are normalizer-level: they all return 202 Accepted.
+# Their correctness is verified by unit tests (PulseNormalizerTests /
+# SentryNormalizerTests). Run the unit-test suite to cover those rows.
+#
+# Run order matters: H1 must execute before #29 (duplicate test).
+# =============================================================================
+
+
+###############################################################################
+# HAPPY PATH — POST /webhooks/events
+###############################################################################
+
+### H1 — Pulse: full payload (SDD source contract, all optional fields present)
+# Expected: 202 Accepted
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: pulse
+
+{
+  "pulse_id": "p-88a1c3e7",
+  "ts": "2026-05-07T14:32:01.442Z",
+  "node": "worker-us-east-07",
+  "region": "us-east-1",
+  "metrics": {
+    "cpu_pct": 72.4,
+    "mem_mb": 3021,
+    "active_conns": 148,
+    "status": "healthy"
+  },
+  "tags": ["production", "tier-1"]
+}
+
+###
+
+### H2 — Sentry: full payload (SDD source contract, all optional fields present)
+# Expected: 202 Accepted
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: sentry
+
+{
+  "alert_id": "a-44f1-9bc2",
+  "fired_at": "2026-05-07T14:32:18Z",
+  "resource": {
+    "name": "worker-us-east-07",
+    "group": "us-east-1",
+    "environment": "production"
+  },
+  "rule": {
+    "name": "High CPU",
+    "threshold": 70.0,
+    "actual": 72.4,
+    "metric": "cpu_pct",
+    "severity": "warning"
+  },
+  "correlation_id": "p-88a1c3e7"
+}
+
+###
+
+
+###############################################################################
+# HAPPY PATH — GET /api/events
+###############################################################################
+
+### H3 — Query all events (no filters)
+# Expected: 200 OK — PagedResult with data, total, page, pageSize
+GET {{baseUrl}}/api/events
+
+###
+
+### H4 — Filter by source=pulse
+# Expected: 200 OK — only Pulse events in data
+GET {{baseUrl}}/api/events?source=pulse
+
+###
+
+### H5 — Filter by source=sentry
+# Expected: 200 OK — only Sentry events in data
+GET {{baseUrl}}/api/events?source=sentry
+
+###
+
+### H6 — Filter by time range and resource (substring match)
+# Expected: 200 OK
+GET {{baseUrl}}/api/events?from=2026-05-07T00:00:00Z&to=2026-05-07T23:59:59Z&resource=worker-us-east-07
+
+###
+
+### H7 — Explicit pagination
+# Expected: 200 OK — page 1, pageSize 10
+GET {{baseUrl}}/api/events?page=1&pageSize=10
+
+###
+
+
+###############################################################################
+# HAPPY PATH — GET /health
+###############################################################################
+
+### H8 — Health check
+# Expected: 200 OK — { "status": "healthy", "db": "ok" }
+GET {{baseUrl}}/health
+
+###
+
+
+###############################################################################
+# EDGE CASE #16 — Pulse: malformed JSON body
+# Expected: 400 Bad Request
+###############################################################################
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: pulse
+
+{ this is not valid json
+
+###
+
+
+###############################################################################
+# EDGE CASE #17 — Sentry: malformed JSON body
+# Expected: 400 Bad Request
+###############################################################################
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: sentry
+
+{ this is not valid json
+
+###
+
+
+###############################################################################
+# EDGE CASE #18 — Pulse: missing pulse_id
+# Expected: 422 Unprocessable Entity
+###############################################################################
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: pulse
+
+{
+  "ts": "2026-05-07T14:32:01.442Z",
+  "node": "worker-us-east-07",
+  "metrics": {
+    "cpu_pct": 72.4,
+    "mem_mb": 3021,
+    "active_conns": 148,
+    "status": "healthy"
+  }
+}
+
+###
+
+
+###############################################################################
+# EDGE CASE #19 — Pulse: missing ts
+# Expected: 422 Unprocessable Entity
+###############################################################################
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: pulse
+
+{
+  "pulse_id": "p-missing-ts",
+  "node": "worker-us-east-07",
+  "metrics": {
+    "cpu_pct": 72.4,
+    "mem_mb": 3021,
+    "active_conns": 148,
+    "status": "healthy"
+  }
+}
+
+###
+
+
+###############################################################################
+# EDGE CASE #20 — Pulse: missing node
+# Expected: 422 Unprocessable Entity
+###############################################################################
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: pulse
+
+{
+  "pulse_id": "p-missing-node",
+  "ts": "2026-05-07T14:32:01.442Z",
+  "metrics": {
+    "cpu_pct": 72.4,
+    "mem_mb": 3021,
+    "active_conns": 148,
+    "status": "healthy"
+  }
+}
+
+###
+
+
+###############################################################################
+# EDGE CASE #21 — Pulse: missing metrics
+# Expected: 422 Unprocessable Entity
+###############################################################################
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: pulse
+
+{
+  "pulse_id": "p-missing-metrics",
+  "ts": "2026-05-07T14:32:01.442Z",
+  "node": "worker-us-east-07"
+}
+
+###
+
+
+###############################################################################
+# EDGE CASE #22 — Sentry: missing alert_id
+# Expected: 422 Unprocessable Entity
+###############################################################################
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: sentry
+
+{
+  "fired_at": "2026-05-07T14:32:18Z",
+  "resource": {
+    "name": "worker-us-east-07"
+  },
+  "rule": {
+    "name": "High CPU",
+    "severity": "warning"
+  }
+}
+
+###
+
+
+###############################################################################
+# EDGE CASE #23 — Sentry: missing fired_at
+# Expected: 422 Unprocessable Entity
+###############################################################################
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: sentry
+
+{
+  "alert_id": "a-missing-fired-at",
+  "resource": {
+    "name": "worker-us-east-07"
+  },
+  "rule": {
+    "name": "High CPU",
+    "severity": "warning"
+  }
+}
+
+###
+
+
+###############################################################################
+# EDGE CASE #24 — Sentry: missing resource.name
+# Expected: 422 Unprocessable Entity
+###############################################################################
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: sentry
+
+{
+  "alert_id": "a-missing-resource-name",
+  "fired_at": "2026-05-07T14:32:18Z",
+  "resource": {
+    "group": "us-east-1"
+  },
+  "rule": {
+    "name": "High CPU",
+    "severity": "warning"
+  }
+}
+
+###
+
+
+###############################################################################
+# EDGE CASE #25 — Sentry: missing rule.name
+# Expected: 422 Unprocessable Entity
+###############################################################################
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: sentry
+
+{
+  "alert_id": "a-missing-rule-name",
+  "fired_at": "2026-05-07T14:32:18Z",
+  "resource": {
+    "name": "worker-us-east-07"
+  },
+  "rule": {
+    "severity": "warning"
+  }
+}
+
+###
+
+
+###############################################################################
+# EDGE CASE #26 — Sentry: missing rule.severity
+# Expected: 422 Unprocessable Entity
+###############################################################################
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: sentry
+
+{
+  "alert_id": "a-missing-rule-severity",
+  "fired_at": "2026-05-07T14:32:18Z",
+  "resource": {
+    "name": "worker-us-east-07"
+  },
+  "rule": {
+    "name": "High CPU"
+  }
+}
+
+###
+
+
+###############################################################################
+# EDGE CASE #27 — X-Source header absent
+# Expected: 400 Bad Request
+###############################################################################
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+
+{
+  "pulse_id": "p-no-source-header",
+  "ts": "2026-05-07T14:32:01.442Z",
+  "node": "worker-us-east-07",
+  "metrics": {
+    "cpu_pct": 72.4,
+    "mem_mb": 3021,
+    "active_conns": 148,
+    "status": "healthy"
+  }
+}
+
+###
+
+
+###############################################################################
+# EDGE CASE #28 — X-Source: unknown_value
+# Expected: 400 Bad Request
+###############################################################################
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: unknown_value
+
+{
+  "pulse_id": "p-bad-source",
+  "ts": "2026-05-07T14:32:01.442Z",
+  "node": "worker-us-east-07",
+  "metrics": {
+    "cpu_pct": 72.4,
+    "mem_mb": 3021,
+    "active_conns": 148,
+    "status": "healthy"
+  }
+}
+
+###
+
+
+###############################################################################
+# EDGE CASE #29 — Duplicate event (same pulse_id as H1)
+# Must run AFTER H1. Expected: 202 Accepted (silently ignored — no duplicate row)
+###############################################################################
+POST {{baseUrl}}/webhooks/events
+Content-Type: application/json
+X-Source: pulse
+
+{
+  "pulse_id": "p-88a1c3e7",
+  "ts": "2026-05-07T14:32:01.442Z",
+  "node": "worker-us-east-07",
+  "region": "us-east-1",
+  "metrics": {
+    "cpu_pct": 72.4,
+    "mem_mb": 3021,
+    "active_conns": 148,
+    "status": "healthy"
+  },
+  "tags": ["production", "tier-1"]
+}
+
+###

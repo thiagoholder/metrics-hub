@@ -224,3 +224,70 @@ curl -X POST http://localhost:8080/webhooks/events \
 # Query events
 curl http://localhost:8080/api/events
 ```
+
+---
+
+## Correlation Strategy
+
+`CorrelationId` is stored as a nullable `string` — there is no foreign-key constraint to the `NormalizedEvent` table.
+
+**Why no FK?** Sentry alerts can arrive before the corresponding Pulse event has been ingested. A FK would reject valid out-of-order deliveries; the link is resolved at read time instead.
+
+**How resolution works:**
+
+1. `GET /api/events` returns `NormalizedEventDto` records.
+2. For any Sentry event where `correlationId` is non-null, the repository performs a batch lookup on `source_event_id` across all Pulse events returned in the page.
+3. The matching Pulse `NormalizedEventDto` is embedded as `correlatedEvent` in the Sentry DTO.
+4. If the Pulse event is not yet present (or never arrives), `correlatedEvent` is `null` — this is expected and not an error.
+
+Arrival order is not guaranteed and not enforced. Correlation is eventual.
+
+---
+
+## Idempotency
+
+The webhook endpoint is fully idempotent. Re-delivering the same event has no effect.
+
+**Mechanism:** a composite `UNIQUE` index on `(source_event_id, source)` is defined at the database level. The repository uses a single `INSERT … ON CONFLICT DO NOTHING` statement, so:
+
+- No read-before-write is needed.
+- There is no TOCTOU race under concurrent delivery.
+- A duplicate POST returns `202 Accepted` — the same status as a first-time insert. The caller cannot distinguish the two cases by design.
+
+**Scope:** idempotency is keyed on `(source_event_id, source)`. The same `pulse_id` re-sent with `X-Source: sentry` would be treated as a different event (different source system).
+
+---
+
+## Rate Limiting
+
+Only the `POST /webhooks/events` endpoint is rate-limited. Query and health endpoints are unrestricted.
+
+| Policy | Value |
+|--------|-------|
+| Algorithm | Fixed window |
+| Limit | 100 requests / minute |
+| Scope | Per client (by IP) |
+| Response when exceeded | `429 Too Many Requests` |
+
+The policy is registered via `AddRateLimiter` in `Program.cs` and applied with `.RequireRateLimiting("webhook")` on the `/webhooks` route group. The limit is configured at startup and is not dynamically adjustable at runtime.
+
+---
+
+## Production Notes
+
+- **Secrets** — all credentials are supplied via environment variables (see `.env.example`). No secrets are committed to the repository.
+- **Migrations** — EF Core migrations run automatically on API startup via `context.Database.MigrateAsync()`. For zero-downtime deployments, run migrations out-of-band before rolling the new image.
+- **Logging** — Serilog structured JSON logs are written to stdout. In production, pipe stdout to your log aggregator (e.g. Datadog, Loki, CloudWatch). Each request is enriched with the `X-Source` value.
+- **Health endpoint** — `GET /health` performs a live `CanConnectAsync` probe against PostgreSQL. Wire this to your load-balancer or orchestrator readiness check.
+- **Database** — PostgreSQL 16 with `jsonb` for `RawMetrics`. The `pgdata` named volume persists data across `docker compose` restarts; omit `-v` on `down` to preserve data.
+- **Scaling** — the API is stateless; multiple replicas can run behind a load balancer. The idempotency guarantee holds under concurrent delivery because it relies on a DB-level unique constraint, not application-level locking.
+
+---
+
+## Known Limitations
+
+- **Offset pagination only** — `GET /api/events` uses `SKIP/TAKE` (page + pageSize). For very large datasets this degrades; cursor-based pagination is not implemented.
+- **No authentication on query endpoint** — `GET /api/events` is unauthenticated. In production, place it behind an API gateway or add JWT/API-key middleware.
+- **Rate limit not runtime-configurable** — the fixed-window limit (100 req/min) is set at startup. Changing it requires an application restart.
+- **Correlation resolves Pulse events only** — `correlatedEvent` is populated only when the correlated event exists in the same MetricsHub database. Cross-system or cross-instance correlation is not supported.
+- **No retry / dead-letter queue** — failed ingestion (e.g. 422 or 500) is not automatically retried. The caller is responsible for re-delivery.
