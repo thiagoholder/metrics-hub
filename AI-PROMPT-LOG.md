@@ -1,5 +1,9 @@
 # AI Prompt Log
 
+## [2026-05-27 03:34] README — five-dimension project analysis update
+**Prompt:** Analyse and document in README.md: Quick Start (Docker), port mappings, design decisions (organised), what would be done differently (Kafka, Event Sourcing, CQRS, etc.), and known limitations / shortcuts.
+**Files affected:** README.md
+
 ## [2026-05-27 02:32] Task 08 TEST phase — fix case-insensitive source filter + all HTTP scenarios verified
 **Prompt:** Execute TEST phase for task-08: run all requests.http scenarios against container, verify response codes match SDD edge cases table.
 **Files affected:** src/MetricsHub.Core/DTOs/EventQueryParams.cs, src/MetricsHub.Infrastructure/Repositories/EventRepository.cs
