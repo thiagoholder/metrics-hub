@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## [2026-05-27 01:10] Unit tests for PulseNormalizer and SentryNormalizer — task-03
+
+**Prompt:** Follow EXPLORE and PLAN steps for task-03-unit-tests.md, approve exception type change to ValidationException, and proceed to implement.
+**Files affected:** tests/MetricsHub.Tests/Normalizers/PulseNormalizerTests.cs, tests/MetricsHub.Tests/Normalizers/SentryNormalizerTests.cs, src/MetricsHub.Core/Normalizers/PulseNormalizer.cs, src/MetricsHub.Core/Normalizers/SentryNormalizer.cs, README.md, tasks/task-03-unit-tests.md
+
 ## [2026-05-27 00:58] Implement Core domain — task-02
 
 **Prompt:** Follow EXPLORE and PLAN steps for task-02-core-domain.md, then proceed to implement on approval.

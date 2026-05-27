@@ -1,6 +1,6 @@
 # Task 03 — Unit Tests
 
-Status: IN PROGRESS
+Status: DONE — commit dfac643
 
 ## Goal
 xUnit unit tests for PulseNormalizer and SentryNormalizer.
