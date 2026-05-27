@@ -24,12 +24,12 @@ public class EventRepository(AppDbContext context) : IEventRepository
             normalizedEvent.Source.ToString(),
             normalizedEvent.OccurredAt,
             normalizedEvent.ResourceName,
-            (object?)normalizedEvent.Region ?? DBNull.Value,
-            (object?)normalizedEvent.Environment ?? DBNull.Value,
-            (object?)normalizedEvent.Severity?.ToString() ?? DBNull.Value,
-            (object?)normalizedEvent.CorrelationId ?? DBNull.Value,
-            (object?)normalizedEvent.RawMetrics ?? DBNull.Value,
-            (object?)normalizedEvent.RuleName ?? DBNull.Value,
+            (object?)normalizedEvent.Region,
+            (object?)normalizedEvent.Environment,
+            (object?)normalizedEvent.Severity?.ToString(),
+            (object?)normalizedEvent.CorrelationId,
+            (object?)normalizedEvent.RawMetrics,
+            (object?)normalizedEvent.RuleName,
             normalizedEvent.CreatedAt);
     }
 

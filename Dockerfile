@@ -9,8 +9,7 @@ RUN dotnet restore src/MetricsHub.Api/MetricsHub.Api.csproj
 COPY src/ src/
 RUN dotnet publish src/MetricsHub.Api/MetricsHub.Api.csproj \
     -c Release \
-    -o /app/publish \
-    --no-restore
+    -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 WORKDIR /app
