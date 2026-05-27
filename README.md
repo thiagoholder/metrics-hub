@@ -163,3 +163,64 @@ curl http://localhost:5000/health
 - **Coverage:** normalizer unit tests, all SDD edge cases #1–#26
   - `PulseNormalizerTests` — rows #1, #2–#4, #5, #6, #16, #18–#21
   - `SentryNormalizerTests` — rows #7, #8–#10, #11–#13, #14, #15, #17, #22–#26
+
+---
+
+## Running the Application
+
+### Prerequisites
+
+- Docker and Docker Compose installed
+- Copy `.env.example` to `.env` and fill in your values:
+
+```bash
+cp .env.example .env
+```
+
+The `.env` file supplies all secrets and connection strings to both the `postgres` and `api` containers. It is git-ignored and never committed.
+
+| Variable | Description |
+| --- | --- |
+| `POSTGRES_USER` | PostgreSQL superuser name |
+| `POSTGRES_PASSWORD` | PostgreSQL superuser password |
+| `POSTGRES_DB` | Database name |
+| `ConnectionStrings__DefaultConnection` | Full Npgsql connection string used by the API |
+
+### Start
+
+```bash
+docker compose up --build
+```
+
+The `api` container waits for `postgres` to pass its healthcheck before starting. EF Core migrations run automatically on startup — no manual `dotnet ef` step required.
+
+### Stop and clean up
+
+```bash
+docker compose down -v
+```
+
+The `-v` flag removes the named `pgdata` volume, wiping the database.
+
+### Port mappings
+
+| Service | Host port | Container port |
+| --- | --- | --- |
+| api | 8080 | 8080 |
+| postgres | (not exposed) | 5432 |
+
+### Verify
+
+```bash
+# Health check
+curl http://localhost:8080/health
+
+# Ingest a Pulse event
+curl -X POST http://localhost:8080/webhooks/events \
+  -H "Content-Type: application/json" \
+  -H "X-Source: pulse" \
+  -d '{"pulse_id":"p-1","ts":"2026-05-07T14:32:01Z","node":"worker-01","metrics":{"cpu_pct":72.4,"mem_mb":3021,"active_conns":148,"status":"healthy"}}'
+
+# Query events
+curl http://localhost:8080/api/events
+```

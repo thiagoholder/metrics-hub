@@ -1,4 +1,6 @@
 using MetricsHub.Api.Extensions;
+using MetricsHub.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -23,7 +25,13 @@ try
 
     app.MapEndpoints();
 
-    app.Run();
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Database.MigrateAsync();
+    }
+
+    await app.RunAsync();
 }
 catch (Exception ex) when (ex is not HostAbortedException)
 {
