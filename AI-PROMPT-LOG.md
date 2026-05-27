@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## [2026-05-27 01:49] Query and health endpoints — task-06
+
+**Prompt:** EXPLORE and PLAN task-06-query-health.md; confirm skill rules; implement GET /api/events with [AsParameters] binding and PagedResult, and GET /health with real EF DB ping.
+**Files affected:** src/MetricsHub.Api/Endpoints/EventQueryEndpoints.cs, src/MetricsHub.Api/Endpoints/HealthEndpoints.cs, README.md, tasks/task-06-query-health.md
+
 ## [2026-05-27 01:37] Webhook endpoint with validation and rate limiting — task-05
 
 **Prompt:** EXPLORE and PLAN task-05-webhook.md; implement POST /webhooks/events using IEndpointGroup pattern, FluentValidation, GlobalExceptionHandler, fixed-window rate limiter (100/min), Serilog enrichment, and full Program.cs pipeline.

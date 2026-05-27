@@ -1,6 +1,6 @@
 # Task 06 — Query + Health Endpoints
 
-Status: DONE — commit pending
+Status: DONE — commit 2fa4c14
 
 ## Goal
 GET /api/events (all SDD filters, pagination, inline
