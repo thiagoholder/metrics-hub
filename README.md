@@ -52,6 +52,47 @@ dotnet test
 
 ---
 
+## Endpoints
+
+### POST /webhooks/events
+
+Ingests a webhook event from Pulse or Sentry, normalises it into the unified model, and persists it.
+
+**Required header:** `X-Source: pulse` or `X-Source: sentry`
+
+**Response codes:**
+
+| Code                      | Meaning                                                                                           |
+|---------------------------|---------------------------------------------------------------------------------------------------|
+| 202 Accepted              | Event stored (or silently ignored as duplicate)                                                   |
+| 400 Bad Request           | `X-Source` header missing, unknown value, or malformed JSON body                                  |
+| 422 Unprocessable Entity  | Payload fails validation (missing required fields) — returns ProblemDetails with per-field errors |
+| 429 Too Many Requests     | Rate limit exceeded (100 requests / minute)                                                       |
+| 500 Internal Server Error | Unhandled exception — returns ProblemDetails                                                      |
+
+**curl example (Pulse):**
+
+```bash
+curl -X POST http://localhost:5000/webhooks/events \
+  -H "Content-Type: application/json" \
+  -H "X-Source: pulse" \
+  -d '{
+    "pulse_id": "p-88a1c3e7",
+    "ts": "2026-05-07T14:32:01.442Z",
+    "node": "worker-us-east-07",
+    "region": "us-east-1",
+    "metrics": {
+      "cpu_pct": 72.4,
+      "mem_mb": 3021,
+      "active_conns": 148,
+      "status": "healthy"
+    },
+    "tags": ["production", "tier-1"]
+  }'
+```
+
+---
+
 ## Testing
 
 - **How to run:** `dotnet test`
