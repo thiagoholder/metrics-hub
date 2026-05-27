@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build *)",
+      "Bash(Get-Date -Format 'yyyy-MM-dd HH:mm')"
+    ]
+  }
+}

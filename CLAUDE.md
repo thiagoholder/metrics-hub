@@ -5,10 +5,6 @@ applyTo: "**"
 
 # Assessment Governance — MetricsHub
 
-## Skills — Read Before Every Task
-@.claude/skills/aspnet-minimal-api-openapi/SKILL.md
-@.claude/skills/dotnet-best-practices/SKILL.md
-
 ## Auto-Logging — Required, Non-Negotiable
 After EVERY interaction where you create or modify files, append an entry to `AI-PROMPT-LOG.md` in the project root.
 
@@ -47,8 +43,8 @@ Rules:
 - No scope creep — note discoveries, do not implement them
 
 ### 4. TEST
-- Run `dotnet build` or `dotnet test`
-- Report: passed / failed / warnings
+- Read the test session of the task that is being executed.
+- If necessary Report: passed / failed / warnings
 - Fix failures before moving on — never skip
 
 ### 5. APPEND README
