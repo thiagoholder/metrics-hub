@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## [2026-05-27 01:24] EF Core infrastructure — AppDbContext, entity config, repository, migration — task-04
+
+**Prompt:** EXPLORE and PLAN task-04-infrastructure.md; wait for approval; implement EF Core DbContext, NormalizedEventConfiguration with all 5 SDD indexes, EventRepository with ON CONFLICT upsert and paginated query, IDesignTimeDbContextFactory, initial migration, README persistence section.
+**Files affected:** src/MetricsHub.Infrastructure/Data/AppDbContext.cs, src/MetricsHub.Infrastructure/Data/NormalizedEventConfiguration.cs, src/MetricsHub.Infrastructure/Data/AppDbContextFactory.cs, src/MetricsHub.Infrastructure/Repositories/EventRepository.cs, src/MetricsHub.Infrastructure/Migrations/20260527002228_InitialCreate.cs, src/MetricsHub.Infrastructure/Migrations/20260527002228_InitialCreate.Designer.cs, src/MetricsHub.Infrastructure/Migrations/AppDbContextModelSnapshot.cs, README.md, tasks/task-04-infrastructure.md
+
 ## [2026-05-27 01:10] Unit tests for PulseNormalizer and SentryNormalizer — task-03
 
 **Prompt:** Follow EXPLORE and PLAN steps for task-03-unit-tests.md, approve exception type change to ValidationException, and proceed to implement.

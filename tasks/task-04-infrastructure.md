@@ -1,6 +1,6 @@
 # Task 04 — Infrastructure
 
-Status: TODO
+Status: DONE — commit 47bbfd4
 
 ## Goal
 EF Core DbContext, entity config with all SDD indexes,
