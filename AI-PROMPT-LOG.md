@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## [2026-05-27 01:37] Webhook endpoint with validation and rate limiting — task-05
+
+**Prompt:** EXPLORE and PLAN task-05-webhook.md; implement POST /webhooks/events using IEndpointGroup pattern, FluentValidation, GlobalExceptionHandler, fixed-window rate limiter (100/min), Serilog enrichment, and full Program.cs pipeline.
+**Files affected:** src/MetricsHub.Api/Extensions/IEndpointGroup.cs, src/MetricsHub.Api/Extensions/EndpointExtensions.cs, src/MetricsHub.Api/Extensions/ServiceCollectionExtensions.cs, src/MetricsHub.Api/Middleware/GlobalExceptionHandler.cs, src/MetricsHub.Api/Endpoints/WebhookEndpoints.cs, src/MetricsHub.Api/Validators/PulsePayloadValidator.cs, src/MetricsHub.Api/Validators/SentryPayloadValidator.cs, src/MetricsHub.Api/Filters/ValidationFilter.cs, src/MetricsHub.Api/Program.cs, src/MetricsHub.Api/appsettings.json, README.md, tasks/task-05-webhook.md
+
 ## [2026-05-27 01:24] EF Core infrastructure — AppDbContext, entity config, repository, migration — task-04
 
 **Prompt:** EXPLORE and PLAN task-04-infrastructure.md; wait for approval; implement EF Core DbContext, NormalizedEventConfiguration with all 5 SDD indexes, EventRepository with ON CONFLICT upsert and paginated query, IDesignTimeDbContextFactory, initial migration, README persistence section.
