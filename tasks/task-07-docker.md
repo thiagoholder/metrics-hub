@@ -1,6 +1,6 @@
 # Task 07 — Docker
 
-Status: DONE — commit pending
+Status: DONE — commit 783bea0
 
 ## Goal
 Multi-stage Dockerfile, docker-compose.yml

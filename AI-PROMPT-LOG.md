@@ -1,5 +1,10 @@
 # AI Prompt Log
 
+## [2026-05-27 02:02] Docker multi-stage build and compose setup — task-07
+
+**Prompt:** Explore and plan task-07-docker.md; implement Dockerfile, docker-compose.yml, .env.example, MigrateAsync on startup, and README Running the Application section.
+**Files affected:** Dockerfile, docker-compose.yml, .env.example, src/MetricsHub.Api/Program.cs, README.md, tasks/task-07-docker.md
+
 ## [2026-05-27 01:49] Query and health endpoints — task-06
 
 **Prompt:** EXPLORE and PLAN task-06-query-health.md; confirm skill rules; implement GET /api/events with [AsParameters] binding and PagedResult, and GET /health with real EF DB ping.
