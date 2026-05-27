@@ -28,6 +28,13 @@
 | `rule.name`             | `RuleName`      | null  | ✓      |
 | `correlation_id`        | `CorrelationId` | null  | ✓      |
 
+### Persistence
+
+- **PostgreSQL 16** was chosen as the backing store because it is compose-friendly, supports `jsonb` natively, and is the database specified by the SDD. EF Core 8 + Npgsql provides full LINQ query translation and migration support without requiring raw SQL for day-to-day operations.
+- **Idempotency via UNIQUE index + ON CONFLICT DO NOTHING** — a composite UNIQUE index on `(source_event_id, source)` guarantees that re-delivering the same webhook has no effect. The upsert uses one raw SQL statement (`INSERT ... ON CONFLICT DO NOTHING`) rather than a read-before-write, eliminating the TOCTOU race under concurrent delivery.
+- **No FK constraint on `correlation_id`** — Sentry alerts can arrive before their correlated Pulse event has been ingested. A FK would reject valid out-of-order events. The link is resolved at query time via a batch lookup on `source_event_id`; if the Pulse event is not yet present, `correlatedEvent` is returned as `null`.
+- **`RawMetrics` stored as `jsonb`** — the Pulse `metrics` object has a fixed schema today but may grow new fields. Storing the full object as `jsonb` lets future metric keys pass through without a schema migration, while still allowing Postgres-side JSON operators if needed later.
+
 ---
 
 ## Quick Start
